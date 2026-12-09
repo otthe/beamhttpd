@@ -17,5 +17,19 @@ init([]) ->
         intensity => 5,
         period => 10
     },
-    ChildSpecs = [],
+    %% One beamhttpd_listener per port. For now the port comes from
+    %% the application env; later this list should be built from the
+    %% `listen` directives in the parsed config (beamhttpd_config).
+    {ok, Port} = application:get_env(beamhttpd, port),
+    ChildSpecs = [
+        #{
+            id => {beamhttpd_listener, Port},
+            start => {beamhttpd_listener, start_link,
+                      [#{port => Port, transport => tcp}]},
+            restart => permanent,
+            shutdown => 5000,
+            type => worker,
+            modules => [beamhttpd_listener]
+        }
+    ],
     {ok, {SupFlags, ChildSpecs}}.

@@ -59,6 +59,16 @@ init([]) ->
             type => worker,
             modules => [beamhttpd_logger]
         },
+        %% Must start before beamhttpd_listener_sup: acceptors start
+        %% connections under it as soon as they accept a client.
+        #{
+            id => beamhttpd_conn_sup,
+            start => {beamhttpd_conn_sup, start_link, []},
+            restart => permanent,
+            shutdown => infinity,
+            type => supervisor,
+            modules => [beamhttpd_conn_sup]
+        },
         #{
             id => beamhttpd_listener_sup,
             start => {beamhttpd_listener_sup, start_link, []},
