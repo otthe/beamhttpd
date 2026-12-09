@@ -25,13 +25,49 @@ start_link() ->
 %%                  shutdown => shutdown(), % optional
 %%                  type => worker(),       % optional
 %%                  modules => modules()}   % optional
+% init([]) ->
+%     SupFlags = #{
+%         strategy => one_for_all,
+%         intensity => 0,
+%         period => 1
+%     },
+%     ChildSpecs = [],
+%     {ok, {SupFlags, ChildSpecs}}.
+
+
 init([]) ->
     SupFlags = #{
-        strategy => one_for_all,
-        intensity => 0,
-        period => 1
+        strategy => one_for_one,
+        intensity => 5,
+        period => 10
     },
-    ChildSpecs = [],
+
+    ChildSpecs = [
+        #{
+            id => beamhttpd_config,
+            start => {beamhttpd_config, start_link, []},
+            restart => permanent,
+            shutdown => 5000,
+            type => worker,
+            modules => [beamhttpd_config]
+        },
+        #{
+            id => beamhttpd_logger,
+            start => {beamhttpd_logger, start_link, []},
+            restart => permanent,
+            shutdown => 5000,
+            type => worker,
+            modules => [beamhttpd_logger]
+        },
+        #{
+            id => beamhttpd_listener_sup,
+            start => {beamhttpd_listener_sup, start_link, []},
+            restart => permanent,
+            shutdown => infinity,
+            type => supervisor,
+            modules => [beamhttpd_listener_sup]
+        }
+    ],
     {ok, {SupFlags, ChildSpecs}}.
 
 %% internal functions

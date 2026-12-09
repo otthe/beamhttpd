@@ -1,14 +1,20 @@
 {application, beamhttpd, [
-    {description, "An OTP application"},
+    {description, "Juggernaut Web Server"},
     {vsn, "0.1.0"},
-    {registered, []},
+    {registered, [beamhttpd_sup]},
     {mod, {beamhttpd_app, []}},
     {applications, [
         kernel,
-        stdlib
+        stdlib,
+        crypto,
+        public_key,
+        ssl
     ]},
-    {env, []},
+    {env, [
+        {port, 8080},
+        {config_file, "etc/beamhttpd.conf"}
+    ]},
     {modules, []},
     {licenses, ["Apache-2.0"]},
-    {links, []}
+    {links, ["https://www.github.com/otthe/beamhttpd"]}
  ]}.
